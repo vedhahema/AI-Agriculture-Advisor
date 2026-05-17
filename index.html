@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Disease Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar context or decoration -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-leaf logo-icon"></i>
+                <h1 class="logo-text">Agri<span>Sense</span></h1>
+            </div>
+            <div class="sidebar-content">
+                <div class="feature-card">
+                    <i class="fa-solid fa-microchip icon-gradient"></i>
+                    <h3>Gemini AI Powered</h3>
+                    <p>Uses advanced Gemini 2.5 Flash models for precise plant disease detection.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-bolt icon-gradient"></i>
+                    <h3>Instant Results</h3>
+                    <p>Get real-time feedback on your crop health with detailed agricultural summaries.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-shield-halved icon-gradient"></i>
+                    <h3>Actionable Advice</h3>
+                    <p>Receive recommended preventive measures, pesticide suggestions, and treatment plans.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="app-header">
+                <h2>Crop Disease Diagnosis</h2>
+                <p>Upload a clear image of the affected plant leaf to receive an expert diagnosis.</p>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Upload Section -->
+                <div class="upload-section card glass-effect">
+                    <form id="upload-form" enctype="multipart/form-data">
+                        <div class="upload-area" id="drop-zone">
+                            <input type="file" id="file-input" name="image" accept="image/*" hidden>
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <span class="upload-text">Drag & Drop leaf image here or <span class="browse-link">Browse files</span></span>
+                            <span class="upload-hint">Supported formats: JPG, PNG, JPEG</span>
+                        </div>
+                        <div class="preview-area hidden" id="preview-area">
+                            <img id="image-preview" src="#" alt="Leaf Preview">
+                            <button type="button" class="btn-remove" id="btn-remove"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <button type="submit" class="btn-primary" id="btn-analyze" disabled>
+                            <span>Analyze Image</span> <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Loader -->
+                <div class="loader-container hidden" id="loader">
+                    <div class="spinner"></div>
+                    <p>AgriSense AI is analyzing the leaf...</p>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section hidden" id="results-section">
+                    <div class="results-header">
+                        <h3>Diagnosis Complete</h3>
+                        <button class="btn-secondary btn-print" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i> Print Report
+                        </button>
+                    </div>
+
+                    <div class="diagnostics-grid">
+                        <div class="diag-card primary">
+                            <i class="fa-solid fa-seedling"></i>
+                            <div class="diag-content">
+                                <h4>Crop Name</h4>
+                                <p id="res-crop">--</p>
+                            </div>
+                        </div>
+                        <div class="diag-card danger">
+                            <i class="fa-solid fa-virus"></i>
+                            <div class="diag-content">
+                                <h4>Disease Detected</h4>
+                                <p id="res-disease">--</p>
+                            </div>
+                        </div>
+                        <div class="diag-card warning">
+                            <i class="fa-solid fa-microscope"></i>
+                            <div class="diag-content">
+                                <h4>Cause of Disease</h4>
+                                <p id="res-cause">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detailed-analysis">
+                        <div class="detail-box">
+                            <div class="box-header">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                                <h4>Symptoms Observed</h4>
+                            </div>
+                            <p id="res-symptoms">--</p>
+                        </div>
+                        
+                        <div class="detail-box highlight">
+                            <div class="box-header">
+                                <i class="fa-solid fa-prescription-bottle-medical"></i>
+                                <h4>Treatment & Pesticide</h4>
+                            </div>
+                            <p class="highlight-text" id="res-pesticide">--</p>
+                            <div class="dosage-info">
+                                <strong><i class="fa-solid fa-syringe"></i> Dosage & Application:</strong>
+                                <span id="res-application">--</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-box info">
+                            <div class="box-header">
+                                <i class="fa-solid fa-shield-virus"></i>
+                                <h4>Prevention Tips</h4>
+                            </div>
+                            <p id="res-prevention">--</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="error-toast hidden" id="error-toast">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="error-message">An error occurred.</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- CSRF Token -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+    </script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

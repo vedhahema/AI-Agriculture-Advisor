@@ -1,0 +1,188 @@
+{% load translate_tag %}
+<!DOCTYPE html>
+<html lang="{{ request.session.language|default:'en'|lower }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% t "Register" %} - {% t "AI Agriculture Advisor" %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reusing common styles from login but expanded */
+        :root {
+            --primary-bg: #f8fafc;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --text-main: #1e293b;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), url('https://images.unsplash.com/photo-1592982537447-6f2a6a0a38fd?q=80&w=1470&auto=format&fit=crop') center/cover fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem;
+            border-radius: var(--radius-md);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .logo i, .logo span { color: var(--accent-color); }
+
+        .auth-header p { color: #64748b; }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #64748b;
+        }
+
+        .auth-links a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-links a:hover { text-decoration: underline; }
+
+        .error-message {
+            background: #fef2f2;
+            color: #ef4444;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid #fca5a5;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="logo">
+                <i class="fa-solid fa-leaf"></i>
+                <div>Agro <span>Sense</span></div>
+            </div>
+            <p>{% t "Create your free account" %}</p>
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            <i class="fa-solid fa-circle-exclamation"></i> {% t error %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'register' %}" onsubmit="return validatePassword()">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="fullname">{% t "Full Name" %}</label>
+                <input type="text" id="fullname" name="fullname" class="form-control" placeholder="{% t 'Enter your full name' %}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">{% t "Email Address" %}</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="{% t 'Enter your email' %}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">{% t "Password" %}</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="{% t 'Create a password' %}" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm">{% t "Confirm Password" %}</label>
+                <input type="password" id="confirm" name="confirm" class="form-control" placeholder="{% t 'Confirm your password' %}" required>
+                <small id="pwdError" style="color: #ef4444; display: none; margin-top: 0.3rem;">{% t "Passwords do not match." %}</small>
+            </div>
+            
+            <button type="submit" class="btn-primary">{% t "Register" %}</button>
+        </form>
+
+        <div class="auth-links">
+            <p>{% t "Already have an account?" %} <a href="{% url 'login' %}">{% t "Login here" %}</a></p>
+        </div>
+    </div>
+
+    <script>
+        function validatePassword() {
+            if (document.getElementById('password').value !== document.getElementById('confirm').value) {
+                document.getElementById('pwdError').style.display = 'block';
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

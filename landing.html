@@ -1,0 +1,152 @@
+{% load translate_tag %}
+<!DOCTYPE html>
+<html lang="{{ request.session.language|default:'en'|lower }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% t "Agro Sense" %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --sidebar-bg: #0f172a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --radius-md: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1470&auto=format&fit=crop') center/cover fixed;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            padding: 1.5rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .logo i { color: var(--accent-color); }
+        .logo span { color: var(--accent-color); }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-outline {
+            border: 1px solid white;
+            color: white;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons .btn {
+            font-size: 1.2rem;
+            padding: 1rem 2.5rem;
+        }
+
+        footer {
+            padding: 2rem;
+            text-align: center;
+            color: #94a3b8;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            <div>{% t "Agro Sense" %} </div>
+        </div>
+        <div class="auth-buttons">
+            <a href="{% url 'login' %}" class="btn btn-outline">{% t "Login" %}</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">{% t "Register" %}</a>
+        </div>
+    </nav>
+
+    <main class="hero">
+        <h1>{% t "Empowering Farmers with AI Technology" %}</h1>
+        <p>{% t "Unlock the absolute potential of your crops with our AI Agro Sense. Get precision-driven insights for weather predictions, crop recommendations, fertilizer suggestions, and instant disease detection." %}</p>
+        <div class="hero-buttons">
+            <a href="{% url 'register' %}" class="btn btn-primary">{% t "Get Started for Free" %}</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 {% t "AI Agriculture Advisor" %}. {% t "All rights reserved." %}</p>
+    </footer>
+</body>
+</html>

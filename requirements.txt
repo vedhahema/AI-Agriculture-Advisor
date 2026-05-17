@@ -1,0 +1,4 @@
+google-generativeai>=0.8.2
+pillow>=10.1.0
+Django>=5.0.0
+python-dotenv>=1.0.0

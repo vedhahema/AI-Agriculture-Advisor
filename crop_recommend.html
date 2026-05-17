@@ -1,0 +1,392 @@
+{% load translate_tag %}
+<!DOCTYPE html>
+<html lang="{{ request.session.language|default:'en'|lower }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% t "Crop Recommendation" %} - {% t "AI Agriculture Advisor" %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--primary-bg);
+            background-image: radial-gradient(at 100% 0%, hsla(150, 60%, 80%, 0.4) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .navbar {
+            width: 100%;
+            background: white;
+            padding: 1rem 4rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content { display: flex; align-items: center; gap: 1.5rem; }
+        .btn-back { color: var(--text-muted); text-decoration: none; font-size: 1.2rem; transition: color 0.2s; }
+        .btn-back:hover { color: var(--accent-color); }
+        .logo { font-family: 'Outfit'; font-size: 1.5rem; font-weight: 700; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .logo i, .logo span { color: var(--accent-color); }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-family: 'Outfit'; font-size: 2.2rem; margin-bottom: 0.5rem; color: var(--text-main); }
+        .header p { color: var(--text-muted); }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+
+        .location-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .btn:hover { background: var(--accent-hover); }
+        
+        .btn-submit { width: 100%; margin-top: 1rem; padding: 1rem; }
+
+        .btn-location {
+            background: #eff6ff;
+            color: #3b82f6;
+            white-space: nowrap;
+        }
+        .btn-location:hover { background: #dbeafe; }
+
+        .loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 3rem 0;
+            color: var(--text-muted);
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid #f1f5f9;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .error-message {
+            background: #fef2f2; color: #ef4444; padding: 1rem; border-radius: var(--radius-md);
+            margin-bottom: 1.5rem; display: none; align-items: center; gap: 0.5rem;
+        }
+
+        /* Results UI */
+        .results-container { display: none; }
+        
+        .result-section {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-section h3 {
+            font-family: 'Outfit';
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .result-section.highlight {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+        
+        .result-section.highlight h3 { color: var(--accent-color); }
+
+        .result-content {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 1rem; }
+            .container { padding: 1rem; }
+            .location-row { flex-direction: column; }
+            .card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="{% url 'dashboard' %}" class="btn-back" style="margin-right: 1rem;"><i class="fa-solid fa-arrow-left"></i></a>
+            <a href="{% url 'dashboard' %}" class="logo">
+                <i class="fa-solid fa-leaf"></i> Agro <span>Sense</span>
+            </a>
+        </div>
+        
+        <form action="{% url 'change_language' %}" method="POST" style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;" id="nav-lang-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <i class="fa-solid fa-globe" style="color: var(--accent-color);"></i>
+            <select name="language" style="padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; cursor: pointer; color: var(--text-main);" onchange="document.getElementById('nav-lang-form').submit();">
+                <option value="English" {% if request.session.language == 'English' %}selected{% endif %}>English</option>
+                <option value="Tamil" {% if request.session.language == 'Tamil' %}selected{% endif %}>தமிழ்</option>
+                <option value="Hindi" {% if request.session.language == 'Hindi' %}selected{% endif %}>हिन्दी</option>
+                <option value="Telugu" {% if request.session.language == 'Telugu' %}selected{% endif %}>తెలుగు</option>
+                <option value="Malayalam" {% if request.session.language == 'Malayalam' %}selected{% endif %}>മലയാളം</option>
+                <option value="Kannada" {% if request.session.language == 'Kannada' %}selected{% endif %}>ಕನ್ನಡ</option>
+            </select>
+        </form>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>{% t "Crop Recommendation" %}</h1>
+            <p>{% t "Discover the most suitable crops to plant based on your specific land profile." %}</p>
+        </div>
+
+        <div class="card" id="form-card">
+            <form id="recommend-form" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="land-size">{% t "Land Size / Land Area" %}</label>
+                    <input type="text" id="land-size" class="form-control" placeholder="{% t 'e.g. 5 acres, 2000 sq ft' %}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="soil-type">{% t "Soil Type" %}</label>
+                    <select id="soil-type" class="form-control" required>
+                        <option value="" disabled selected>{% t "Select your soil type..." %}</option>
+                        <option value="Clay">{% t "Clay" %}</option>
+                        <option value="Sandy">{% t "Sandy" %}</option>
+                        <option value="Loamy">{% t "Loamy" %}</option>
+                        <option value="Silt">{% t "Silt" %}</option>
+                        <option value="Peaty">{% t "Peaty" %}</option>
+                        <option value="Chalky">{% t "Chalky" %}</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location-input">{% t "Location" %}</label>
+                    <div class="location-row">
+                        <input type="text" id="location-input" class="form-control" placeholder="{% t 'Enter your city or region' %}" required>
+                        <button type="button" class="btn btn-location" id="btn-gps">
+                            <i class="fa-solid fa-location-crosshairs"></i> {% t "Use My Location" %}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="error-message" id="error-msg"></div>
+
+                <button type="submit" class="btn btn-submit" id="btn-submit">
+                    {% t "Get Recommendation" %} <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>{% t "Analyzing land profile..." %}</p>
+        </div>
+
+        <div class="card results-container" id="results-container">
+            <div class="result-section highlight">
+                <h3><i class="fa-solid fa-seedling"></i> {% t "Recommended Crop(s)" %}</h3>
+                <div class="result-content" id="res-crops">--</div>
+            </div>
+
+            <div class="result-section">
+                <h3><i class="fa-solid fa-book-open"></i> {% t "Cultivation Guidance" %}</h3>
+                <div class="result-content" id="res-guidance">--</div>
+            </div>
+
+            <div class="result-section" style="margin-bottom: 0;">
+                <h3><i class="fa-solid fa-lightbulb" style="color: #f59e0b;"></i> {% t "Additional Suggestions" %}</h3>
+                <div class="result-content" id="res-tips">--</div>
+            </div>
+            
+            <button class="btn btn-submit" style="margin-top: 2rem; background: #64748b;" onclick="resetForm()">
+                <i class="fa-solid fa-rotate-right"></i> {% t "Start New Analysis" %}
+            </button>
+        </div>
+    </div>
+
+    <!-- CSRF Token Helper -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Location Logic
+        document.getElementById('btn-gps').addEventListener('click', () => {
+            const locInput = document.getElementById('location-input');
+            locInput.value = '{% t "Fetching location..." %}';
+            locInput.disabled = true;
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        try {
+                            // Reverse geocoding to get a real name
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&zoom=10`);
+                            const data = await res.json();
+                            if(data && data.address) {
+                                const city = data.address.city || data.address.town || data.address.village || data.address.county || "Coordinates";
+                                locInput.value = city;
+                            } else {
+                                locInput.value = `${position.coords.latitude.toFixed(2)}, ${position.coords.longitude.toFixed(2)}`;
+                            }
+                        } catch (e) {
+                            locInput.value = `${position.coords.latitude.toFixed(2)}, ${position.coords.longitude.toFixed(2)}`;
+                        }
+                        locInput.disabled = false;
+                    },
+                    (error) => {
+                        locInput.disabled = false;
+                        locInput.value = '';
+                        alert('{% t "Unable to retrieve your location automatically. Please enter it manually." %}');
+                    }
+                );
+            } else {
+                locInput.disabled = false;
+                locInput.value = '';
+                alert('{% t "Geolocation is not supported by your browser." %}');
+            }
+        });
+
+        // Form Submit
+        document.getElementById('recommend-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const landSize = document.getElementById('land-size').value;
+            const soilType = document.getElementById('soil-type').value;
+            const loc = document.getElementById('location-input').value;
+
+            document.getElementById('form-card').style.display = 'none';
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('loader').style.display = 'flex';
+
+            try {
+                const response = await fetch("{% url 'crop_recommend' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        land_size: landSize,
+                        soil_type: soilType,
+                        location: loc
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('results-container').style.display = 'block';
+
+                    document.getElementById('res-crops').innerText = data.data.recommended_crops || '{% t "N/A" %}';
+                    document.getElementById('res-guidance').innerText = data.data.cultivation_guidance || '{% t "N/A" %}';
+                    document.getElementById('res-tips').innerText = data.data.additional_suggestions || '{% t "N/A" %}';
+                } else {
+                    throw new Error(data.error || '{% t "Failed to get recommendations." %}');
+                }
+            } catch (err) {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('form-card').style.display = 'block';
+                const errDiv = document.getElementById('error-msg');
+                errDiv.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${err.message}`;
+                errDiv.style.display = 'flex';
+            }
+        });
+
+        function resetForm() {
+            document.getElementById('results-container').style.display = 'none';
+            document.getElementById('form-card').style.display = 'block';
+            document.getElementById('recommend-form').reset();
+            document.getElementById('error-msg').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

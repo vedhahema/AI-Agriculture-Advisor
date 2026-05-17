@@ -1,0 +1,49 @@
+{% load translate_tag %}
+<!DOCTYPE html>
+<html lang="{{ request.session.language|default:'en'|lower }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% t title %} - {% t "AI Agriculture Advisor" %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --accent-color: #10b981;
+            --text-main: #1e293b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--primary-bg); color: var(--text-main); }
+        .navbar {
+            background: white;
+            padding: 1rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .logo { font-family: 'Outfit'; font-size: 1.5rem; font-weight: 700; color: var(--text-main); text-decoration: none; }
+        .logo i, .logo span { color: var(--accent-color); }
+        .btn-back { display: inline-block; margin-top: 1rem; color: var(--accent-color); text-decoration: none; font-weight: 600; }
+        .btn-back:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 4rem auto; text-align: center; padding: 3rem; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        h1 { font-family: 'Outfit'; font-size: 2rem; margin-bottom: 1rem; color: var(--accent-color); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'dashboard' %}" class="logo">
+            <i class="fa-solid fa-leaf"></i> Agro <span>Sense</span>
+        </a>
+    </nav>
+    <div class="container">
+        <i class="fa-solid fa-screwdriver-wrench" style="font-size: 4rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+        <h1>{% t title %}</h1>
+        <p style="color: #64748b; font-size: 1.1rem; margin-bottom: 2rem;">
+            {% t "This module is currently under development. Please check back later!" %}
+        </p>
+        <a href="{% url 'dashboard' %}" class="btn-back"><i class="fa-solid fa-arrow-left"></i> {% t "Return to Dashboard" %}</a>
+    </div>
+</body>
+</html>
